@@ -1,0 +1,16 @@
+{
+  "name": "DeckMind - Local Flashcards with Spaced Repetition",
+  "short_name": "DeckMind",
+  "description": "Create flashcards and review them with the FSRS spaced-repetition scheduler, all on your device. Manual cards now; AI generation with your own key is coming in a later version. No servers, no accounts, no telemetry.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#7c3aed",
+  "orientation": "any",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-44.png", "sizes": "44x44", "type": "image/png" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
