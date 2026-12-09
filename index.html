@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Create flashcards and review them with the FSRS spaced-repetition scheduler, all on your device. Manual cards now; AI generation with your own key is coming in a later version. No servers, no accounts, no telemetry." />
+  <title>DeckMind — Local Flashcards with Spaced Repetition</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="theme-color" content="#7c3aed" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "@open-spaced-repetition/srs-kit": "./vendor/srs-kit/index.js",
+      "@open-spaced-repetition/srs-kit/chrono/date": "./vendor/srs-kit/chrono/date/index.js",
+      "@open-spaced-repetition/srs-kit/chrono/numeric": "./vendor/srs-kit/chrono/numeric/index.js",
+      "@open-spaced-repetition/srs-kit/chrono/temporal-instant": "./vendor/srs-kit/chrono/temporal-instant/index.js",
+      "@open-spaced-repetition/srs-kit/middleware": "./vendor/srs-kit/middleware/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-44.png" alt="" width="28" height="28" />
+      <div>
+        <h1>DeckMind</h1>
+        <p class="tagline">Local flashcards with spaced repetition — no servers, no accounts, no telemetry.</p>
+      </div>
+    </div>
+    <nav>
+      <button data-tab="study" class="active">Study</button>
+      <button data-tab="decks">Decks</button>
+      <button data-tab="stats">Stats</button>
+      <button data-tab="about">About</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Study -->
+    <section id="tab-study" class="tab active">
+      <div class="panel narrow">
+        <div class="row between">
+          <h2>Study</h2>
+          <span id="due-count" class="muted">0 cards due</span>
+        </div>
+        <div id="study-empty" class="empty hidden">
+          <p>No cards due right now. Add cards in the Decks tab.</p>
+        </div>
+        <div id="study-card" class="study-card hidden">
+          <div id="study-front" class="study-front"></div>
+          <button id="show-answer" type="button" class="primary">Show answer</button>
+          <div id="study-answer" class="study-answer hidden">
+            <div id="study-back" class="study-back"></div>
+            <div id="study-hint" class="muted small hidden"></div>
+            <div class="rating-row">
+              <button data-rating="Again" class="rate again">Again</button>
+              <button data-rating="Hard" class="rate hard">Hard</button>
+              <button data-rating="Good" class="rate good">Good</button>
+              <button data-rating="Easy" class="rate easy">Easy</button>
+            </div>
+            <p class="muted small">FSRS spacing: Again re-learns, Hard shorter, Easy longer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Decks -->
+    <section id="tab-decks" class="tab">
+      <div class="panel">
+        <div class="row between">
+          <h2>Cards</h2>
+          <span id="card-count" class="muted">0 cards</span>
+        </div>
+        <form id="add-form" class="add-form" autocomplete="off">
+          <div class="grid2">
+            <label>
+              <span>Deck name</span>
+              <input id="field-deck" type="text" placeholder="e.g. Spanish vocabulary" maxlength="80" />
+            </label>
+            <label>
+              <span>Hint (optional)</span>
+              <input id="field-hint" type="text" placeholder="Optional hint" maxlength="200" />
+            </label>
+          </div>
+          <label>
+            <span>Front (question)</span>
+            <textarea id="field-front" rows="2" maxlength="500" placeholder="e.g. What is the Spanish word for 'cat'?"></textarea>
+          </label>
+          <label>
+            <span>Back (answer)</span>
+            <textarea id="field-back" rows="2" maxlength="800" placeholder="e.g. el gato"></textarea>
+          </label>
+          <div id="form-error" class="error hidden"></div>
+          <div class="row">
+            <button type="submit" class="primary">Add card</button>
+            <button id="ai-placeholder" type="button" class="ghost" disabled>AI generate cards — coming soon</button>
+          </div>
+        </form>
+        <div id="card-list" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section id="tab-stats" class="tab">
+      <div class="panel narrow">
+        <h2>Stats</h2>
+        <div class="cards">
+          <div class="card">
+            <div class="card-label">Due today</div>
+            <div id="stat-due" class="card-value">0</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Reviewed today</div>
+            <div id="stat-reviewed" class="card-value">0</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Day streak</div>
+            <div id="stat-streak" class="card-value">0</div>
+          </div>
+        </div>
+        <h3>Card states</h3>
+        <table class="mini">
+          <thead><tr><th>State</th><th>Count</th></tr></thead>
+          <tbody id="stat-state-body"></tbody>
+        </table>
+        <h3>Export</h3>
+        <p class="muted small">Export your cards for backup or to import into another spaced-repetition app. CSV columns: deck,front,back,hint,state.</p>
+        <div class="row">
+          <button id="export-csv" class="primary">Export CSV</button>
+          <button id="export-json" class="ghost">Export JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="tab-about" class="tab">
+      <div class="panel narrow">
+        <h2>About DeckMind</h2>
+        <p>DeckMind is a local flashcard study app with the FSRS spaced-repetition scheduler. Create cards manually and review them with the four FSRS ratings (Again / Hard / Good / Easy); the app schedules the next review for you.</p>
+        <h3>Privacy</h3>
+        <p>All data stays on your device. No servers, no accounts, no telemetry. We never see your cards or review history. AI generation with your own key is planned for a later version; when added, it will send only the text you provide directly from your browser to the provider you configure. We are not in the middle.</p>
+        <h3>Data</h3>
+        <p>Cards and review history are stored in IndexedDB on your device. Use the Decks and Stats tabs to manage and review them. Clearing your browser site data removes your deck.</p>
+        <h3>Algorithm</h3>
+        <p>DeckMind uses the open-source FSRS algorithm (ts-fsrs, MIT license) — the same scheduler generation used by Anki. Reviews are scheduled locally on your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="muted">DeckMind — Local Flashcards with Spaced Repetition. MIT licensed. All data stays on your device.</p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
