@@ -97,8 +97,13 @@
           <div id="form-error" class="error hidden"></div>
           <div class="row">
             <button type="submit" class="primary">Add card</button>
-            <button id="ai-placeholder" type="button" class="ghost" disabled>AI generate cards — coming soon</button>
+            <button id="ai-placeholder" type="button" class="ghost">AI generate cards ($14) — upgrade</button>
           </div>
+          <div class="row">
+            <input id="rs-key" type="text" placeholder="License key" />
+            <button id="rs-verify" type="button" class="ghost">Verify key</button>
+          </div>
+          <p id="rs-status" class="muted small">After checkout, paste your license key and verify.</p>
         </form>
         <div id="card-list" class="table-wrap"></div>
       </div>
