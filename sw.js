@@ -11,6 +11,7 @@ const ASSETS = [
   './js/fsrs-core.js',
   './js/study.js',
   './js/export.js',
+  './js/license.js',
   './vendor/ts-fsrs/index.mjs',
   './vendor/srs-kit/index.js'
 ];
