@@ -2,6 +2,7 @@
 import { newCard } from './fsrs-core.js';
 import { getDueCards, review, getStats, stateName } from './study.js';
 import { exportCSV, exportJSON, download } from './export.js';
+import { isPro as proActive, verifyLicense, openCheckout } from './license.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -80,6 +81,14 @@ async function deleteCard(id) {
   await window.DMdb.removeCard(id);
   renderCards();
 }
+
+$('ai-placeholder').addEventListener('click', () => openCheckout());
+$('rs-verify').addEventListener('click', async () => {
+  const st = $('rs-status');
+  st.textContent = 'Verifying…';
+  const r = await verifyLicense($('rs-key').value);
+  st.textContent = r.valid ? 'Pro is active.' : (r.error || 'Invalid license key.');
+});
 
 $('add-form').addEventListener('submit', async (e) => {
   e.preventDefault();
